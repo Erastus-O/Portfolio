@@ -284,8 +284,8 @@ var CASES = {
         "Rise in active users by Q4"
       ],
       [
-        "₦200M+",
-        "Transacting value"
+        "₦200M",
+        "Average volume"
       ]
     ],
     "statsNote": "By the end of 2023",
@@ -445,7 +445,7 @@ var CASES = {
       "{Add how you handed designs over to engineering.}"
     ],
     "outcome": {
-      "measured": "By the end of 2023, users grew from 77,679 to over 85,817, active users rose 10% by Q4 and transaction value grew 10% within 3 months. Transacting value passed ₦200M, there were 4,900 card requests, and onboarding dropped from about 5 minutes to under 1 minute.",
+      "measured": "By the end of 2023, users grew from 77,679 to over 85,817, active users rose 10% by Q4 and transaction value grew 10% within 3 months. Average volume reached ₦200M, there were 4,900 card requests, and onboarding dropped from about 5 minutes to under 1 minute.",
       "intended": "{Over time: onboarding completion rate and time to onboard, the share of new sign-ups who become active, monthly active users, transfer success rate and time to complete a transfer, card requests, and transacting value.}",
       "hide": [
         "measured"
