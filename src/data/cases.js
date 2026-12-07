@@ -20,7 +20,7 @@ var CASES = {
       ],
       [
         "₦3B+",
-        "Transaction value (about £1.7M)"
+        "Annual turnover (about £1.7M)"
       ]
     ],
     "statsNote": "First year after launch",
@@ -198,7 +198,7 @@ var CASES = {
       "The project team produced the output, and the business team turned it into outcomes and benefits."
     ],
     "outcome": {
-      "measured": "Firstchekout processed over 200,000 transactions worth over ₦3 billion (about £1.7M), with over 650 merchants onboarded.",
+      "measured": "Firstchekout processed over 200,000 transactions, with an annual turnover of over ₦3 billion (about £1.7M) and over 650 merchants onboarded.",
       "intended": "Over time: merchant retention, the number of successful transactions, the number of unsuccessful transactions, transaction value and customer lifetime value."
     },
     "learn": {
