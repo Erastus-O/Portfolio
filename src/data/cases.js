@@ -20,10 +20,10 @@ var CASES = {
       ],
       [
         "₦3B+",
-        "Annual turnover (about £1.7M)"
+        "Cumulative transaction value (about £1.7M)"
       ]
     ],
-    "statsNote": "First year after launch",
+    "statsNote": "2022–2024",
     "business": [
       "During the 2020 pandemic, transaction activity on business accounts rose sharply, but the bank treated those transactions as routine rather than as a source of insight.",
       "Merchants used their FirstBank accounts for basic transactions and relied on other platforms to track how their business was doing. That put the bank at risk of losing account holders, and their transaction value, to competitors with better tools.",
@@ -198,7 +198,7 @@ var CASES = {
       "The project team produced the output, and the business team turned it into outcomes and benefits."
     ],
     "outcome": {
-      "measured": "Firstchekout processed over 200,000 transactions, with an annual turnover of over ₦3 billion (about £1.7M) and over 650 merchants onboarded.",
+      "measured": "Firstchekout processed over 200,000 transactions between 2022 and 2024, totalling over ₦3 billion (about £1.7M) in cumulative transaction value, with over 650 merchants onboarded.",
       "intended": "Over time: merchant retention, the number of successful transactions, the number of unsuccessful transactions, transaction value and customer lifetime value."
     },
     "learn": {
