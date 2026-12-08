@@ -11,19 +11,19 @@ var CASES = {
     "constraints": "FirstBank is highly regulated, so every merchant has to be validated against its compliance standards before taking real payments.",
     "stats": [
       [
-        "650+",
-        "Merchants onboarded"
+        "124",
+        "Live merchants onboarded"
       ],
       [
-        "200,000+",
-        "Transactions processed"
+        "3,329",
+        "Successful transactions (84% success rate)"
       ],
       [
-        "₦3B+",
-        "Cumulative transaction value (about £1.7M)"
+        "₦416.7M",
+        "Transaction value through seven payment channels"
       ]
     ],
-    "statsNote": "2022–2024",
+    "statsNote": "By December 2026",
     "business": [
       "During the 2020 pandemic, transaction activity on business accounts rose sharply, but the bank treated those transactions as routine rather than as a source of insight.",
       "Merchants used their FirstBank accounts for basic transactions and relied on other platforms to track how their business was doing. That put the bank at risk of losing account holders, and their transaction value, to competitors with better tools.",
@@ -198,7 +198,7 @@ var CASES = {
       "The project team produced the output, and the business team turned it into outcomes and benefits."
     ],
     "outcome": {
-      "measured": "Firstchekout processed over 200,000 transactions between 2022 and 2024, totalling over ₦3 billion (about £1.7M) in cumulative transaction value, with over 650 merchants onboarded.",
+      "measured": "Firstchekout was rolled out to merchants in stages from 2022, with some features live before it officially launched as FirstBank's proprietary payment gateway in 2025. By December 2026, it had onboarded 124 live merchants and processed 3,329 successful transactions (84%) worth ₦416.7 million through seven payment channels.",
       "intended": "Over time: merchant retention, the number of successful transactions, the number of unsuccessful transactions, transaction value and customer lifetime value."
     },
     "learn": {
@@ -276,22 +276,22 @@ var CASES = {
     "constraints": "Regulation meant Fundall had to verify every user through their Bank Verification Number (BVN), even though users were wary of sharing it. After the acquisition, the product also had to match the group's brand.",
     "stats": [
       [
-        "1 min",
-        "Onboarding time, down from 5 min"
+        "85,000+",
+        "Registered users, up from about 77,000"
       ],
       [
-        "10%",
-        "Rise in active users by Q4"
+        "75%",
+        "Of users actively transacting"
       ],
       [
-        "200M",
-        "Average volume"
+        "800,000+",
+        "Transactions processed"
       ]
     ],
-    "statsNote": "By the end of 2023",
+    "statsNote": "By the end of 2022",
     "business": [
-      "In early 2022, active users were falling even as downloads went up. Conversion was low, about 30% of users dropped off, and user lifetime value sat at 5%.",
-      "After the acquisition, the product needed to match Emerging Africa Group's brand, but the bigger priority was improving the experience, because that was what drove the numbers that mattered. The goal was to grow active users by at least 10% month on month."
+      "In early 2022, active users were falling even as downloads went up. Of about 77,000 registered users, 48,000 were inactive, most of them stalled at onboarding. Conversion was low, about 30% of users dropped off, and user lifetime value sat at 5%.",
+      "After the acquisition, the product needed to match Emerging Africa Group's brand, but the bigger priority was improving the experience, because that was what drove the numbers that mattered. The target was 100,000 registered users, with at least 90% of them active and transacting."
     ],
     "user": [
       "Onboarding took about 5 minutes, and most people who gave up did so at one field: their Bank Verification Number (BVN). People were cautious about sharing it, so they left before they ever had an account.",
@@ -445,7 +445,7 @@ var CASES = {
       "{Add how you handed designs over to engineering.}"
     ],
     "outcome": {
-      "measured": "By the end of 2023, users grew from 77,679 to over 85,817, active users rose 10% by Q4 and transaction value grew 10% within 3 months. Average volume reached 200M, there were 4,900 card requests, and onboarding dropped from about 5 minutes to under 1 minute.",
+      "measured": "By the end of 2022, registered users had grown from about 77,000 to over 85,000, with 75% of them actively transacting, and the platform had processed over 800,000 transactions. Onboarding dropped from about 5 minutes to under 1 minute.",
       "intended": "{Over time: onboarding completion rate and time to onboard, the share of new sign-ups who become active, monthly active users, transfer success rate and time to complete a transfer, card requests, and transacting value.}",
       "hide": [
         "measured"
