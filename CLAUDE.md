@@ -31,6 +31,8 @@ Serve the folder over HTTP rather than opening `index.html` as a file. Audio, th
 1. **Dark mode only.** `data-theme="dark"` is forced, `isDark()` returns `true` and the light theme was removed on purpose. Do not add a theme toggle.
 2. **Google Sans Flex everywhere**, including canvas text. It is self-hosted in `fonts/` as a slimmed variable woff2 file: weight 100 to 1000 and optical size (applied automatically), no italic, ROND 0 and width 100. Inter Tight stays second in every font stack only as a fallback for characters Google Sans Flex lacks: the naira sign (₦) and arrows. Google Sans Flex covers the Yoruba letters, so the Lagos "Ẹ KÁÀBỌ̀" sign uses it too. Do not add other typefaces or Google Fonts calls. To rebuild the font file from the full download, pin ROND, slnt and wdth with fontTools `varLib.instancer`, then subset to U+0000-024F, U+0300-036F, U+1E00-1EFF and the punctuation, currency and arrow blocks.
 3. **Body text in case studies is justified** with hyphenation. `lang="en-GB"` sits on `.cs` and `.case-head`, so keep it there.
+   - Justify only full-width paragraphs (about 55 characters a line or more). Narrow columns and cards are left-aligned so the spaces between words never stretch: evidence cards, known/assumed/unknown lists, decision rationale, validation, two-column outcomes, exploration rows, hypotheses and every `h3`.
+   - The override sits right after the justify rule in `styles.css`. Put any new narrow card type on that list.
 4. **British English** throughout.
 5. **Draft markers.** Any text wrapped in `{curly braces}` is a draft or gap that Jesutofunmi has not approved.
    - `F()` turns `{...}` into `<span class="fill">…</span>`.

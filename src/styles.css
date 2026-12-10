@@ -751,6 +751,9 @@ section p{max-width:66ch}
 .cs-out h3{color:var(--muted)}
 .case-head .lede,.cs-body .cs-sec > p,.cs-body li,.cs-body dd,.cs-body .cs-why p,.cs-body .cs-out p,.cs-body .cs-exp p,.cs-body .cs-val p{text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto}
 .cs-body .pill,.cs-body .cs-stats *{text-align:left}
+/* justify only where lines are long enough to justify cleanly; narrow columns and cards are left-aligned so words never spread apart */
+.case-head .lede,.cs-body .cs-sec > p,.cs-body li,.cs-body dd,.cs-body p,.prose p,.prose li,.art-head .lede,.about-row .bio p{hyphenate-limit-chars:6 3 3;text-wrap:pretty;word-spacing:normal}
+.cs-body h3,.cs-body .cs-ev dd,.cs-body .cs-kau li,.cs-body .cs-why p,.cs-body .cs-val p,.cs-body .cs-out:not(.one) p,.cs-body .cs-exp p,.cs-body .hyp-b,.cs-body .hyp-w{text-align:left;hyphens:manual;-webkit-hyphens:manual}
 .cs-body .cs-meta > div:not(.wide) dd{text-align:left;hyphens:manual}
 .cs-body .cs-sec > p,.cs-body .cs-list,.cs-body .cs-design dd{max-width:none}
 @media (max-width:1000px){.cs{grid-template-columns:minmax(0,1fr)}.cs-toc{display:none}}
