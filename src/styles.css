@@ -8,7 +8,7 @@
 @font-face{font-family:"Inter Tight";font-style:italic;font-weight:100 900;font-display:swap;src:url(../fonts/InterTight-Variable-Italic.woff2) format("woff2")}
 /* Layout: one isometric filing cabinet as the index; each drawer opens a pinned note, then routes into a folder-tabbed sheet */
 :root,:root[data-theme],:root[data-theme="light"]{
-  --paper:#131519;--sheet:#1b1e23;--line:#6e737d;--line-soft:#32363d;--ink:#eef0f3;--muted:#a3a8b1;
+  --paper:#131519;--sheet:#1b1e23;--line:#6e737d;--line-soft:#32363d;--ink:#eef0f3;--text:#c9cdd4;--muted:#a3a8b1;
   --accent:#8e9dff;--accent-tint:#262b4b;--recess:#0c0d10;--interior:#22252b;--floor:#282b31;
   --shadow:rgba(0,0,0,.35);--lift:rgba(0,0,0,.6);--ok:#4cc48c;--shade:#000;color-scheme:dark;
   --display:"Google Sans Flex","Inter Tight","Helvetica Neue",Arial,sans-serif;
@@ -17,12 +17,13 @@
 }
 html{background:#131519}
 *{box-sizing:border-box}
-body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;padding-inline:16px}
+body{background:var(--paper);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.6;padding-inline:16px}
 html,body{overflow-x:hidden;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding-block:20px 56px}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
 .mono{font-family:var(--mono);font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;font-weight:600;font-variant-numeric:tabular-nums}
+h1,h2,h3,h4,strong,b{color:var(--ink)}
 h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
 p{margin:0}
 
