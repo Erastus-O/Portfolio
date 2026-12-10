@@ -712,7 +712,6 @@ function setNote(i){vStop();
     h+='<ul>'+d.items.map(function(t,k){return'<li><a href="'+FILE_LINKS[d.id][k]+'" data-file="'+k+'"><i style="background:'+FILE_COLORS[k%FILE_COLORS.length]+'"></i>'+t+'</a></li>';}).join("")+'</ul>';
     h+='<div class="note-actions"><a class="btn" href="#'+d.id+'">'+d.cta+' <span aria-hidden="true">→</span></a><button type="button" class="linkbtn" data-close>Close drawer</button></div>';
   }
-  if(i==null)h+=voiceHTML();
   note.innerHTML=h;note.classList.remove("drop");void note.offsetWidth;note.classList.add("drop");
   placeNote(i);
 }

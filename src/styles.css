@@ -426,7 +426,7 @@ body.paged #cabView > :not(.room):not(.city):not(.ngroom):not(.ngcity){visibilit
 body.paged #cabView::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--paper) 10%,transparent),color-mix(in srgb,var(--paper) 40%,transparent));pointer-events:none}
 body.paged #pageView{position:relative;z-index:1}
 body.paged .sheet{box-shadow:0 24px 60px -24px rgba(0,0,0,.55)}
-.stage{position:relative;display:grid;grid-template-columns:300px minmax(0,600px);justify-content:center;gap:0;align-items:start;margin-top:4px}
+.stage{position:relative;display:grid;grid-template-columns:360px minmax(0,600px);justify-content:center;gap:0;align-items:start;margin-top:4px}
 .cab{width:100%;max-width:600px;height:auto;display:block;margin-inline:auto;-webkit-tap-highlight-color:transparent;overflow:visible;cursor:grab;touch-action:pan-y;user-select:none}
 .cab{position:relative;aspect-ratio:600/660}
 .cab canvas{position:absolute;top:-40px;bottom:-56px;left:-64px;right:-64px;display:block;width:calc(100% + 128px);height:calc(100% + 96px);pointer-events:none}

@@ -14,7 +14,7 @@ var DRAWERS=[
   text:"Writing on designing for growth, checkout design, research habits and designing AI around money.",
   items:["Designing for Growth","Checkout is a trust problem","Ask why before you open Figma","Designing an AI that explains money"],cards:["Growth","Checkout","Ask why","AI money"],cta:"Read articles"}
 ];
-var INTRO={k:"Index card",title:"Jesutofunmi Oluwatosin",text:"Product designer in the UK with 3+ years in fintech. Everything I've worked on is filed in this cabinet. Open a drawer to see what's inside."};
+var INTRO={k:"Index card",title:"Jesutofunmi Oluwatosin",text:"UX/Product designer with years of experience turning ambiguous problems into development-ready journeys and prototypes."};
 
 var PROJECTS=[
  {slug:"firstchekout",cs:CASES["firstchekout"],name:"Firstchekout",org:"FirstBank Nigeria",kind:"Payment infrastructure",tags:["Payments","Web","Merchants"],

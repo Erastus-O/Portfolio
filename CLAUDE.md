@@ -86,7 +86,7 @@ proto/aptap/          Built Aptap prototype (Vite output, HashRouter, base "./")
 | bulb switch | `setLights()`: the lamps on and off, which also wakes Biscuit the dog |
 | helpers | Isometric projection helpers (`P`, `poly`, `box`, `card`) |
 | cabinet (three.js) | `build3d()`, `render3d()`, picking and hover, drag to turn (`turnBy`), drawer animation (`tick`) |
-| pinned note | The intro card, plus the voice-intro player (`VOICES`, `vPlay`, waveform `BARS`) |
+| pinned note | The intro card (photo, name, one-line intro; 360px column). The voice-intro player code (`VOICES`, `vPlay`, `voiceHTML`) is dormant: `setNote` no longer adds it. |
 | pages | `F()`, `shell()`, `homePage`, `projectsPage`, **`projectPage`** (the case-study renderer), `aboutPage`, `articlesPage`, `articlePage` |
 | router | `route()` runs on `hashchange`, and audit-mode toggling is here too |
 | CV folder, gallery book, speaker, night city, dog, phone, OJ voice agent, plane, Lagos street, TV, footer email | Self-contained room interactions |
