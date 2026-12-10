@@ -29,7 +29,7 @@ Serve the folder over HTTP rather than opening `index.html` as a file. Audio, th
 ## Non-negotiable design rules
 
 1. **Dark mode only.** `data-theme="dark"` is forced, `isDark()` returns `true` and the light theme was removed on purpose. Do not add a theme toggle.
-2. **Sora everywhere**, including canvas text. It is self-hosted in `fonts/` as a variable woff2 file (weights 100 to 800, no italic). Inter Tight stays second in every font stack only as a fallback for characters Sora lacks: the naira sign (₦), arrows and Yoruba letters. The Lagos "Ẹ KÁÀBỌ̀" sign uses Inter Tight outright so one word doesn't mix two typefaces. Do not add other typefaces or Google Fonts calls.
+2. **Google Sans Flex everywhere**, including canvas text. It is self-hosted in `fonts/` as a slimmed variable woff2 file: weight 100 to 1000 and optical size (applied automatically), no italic, ROND 0 and width 100. Inter Tight stays second in every font stack only as a fallback for characters Google Sans Flex lacks: the naira sign (₦) and arrows. Google Sans Flex covers the Yoruba letters, so the Lagos "Ẹ KÁÀBỌ̀" sign uses it too. Do not add other typefaces or Google Fonts calls. To rebuild the font file from the full download, pin ROND, slnt and wdth with fontTools `varLib.instancer`, then subset to U+0000-024F, U+0300-036F, U+1E00-1EFF and the punctuation, currency and arrow blocks.
 3. **Body text in case studies is justified** with hyphenation. `lang="en-GB"` sits on `.cs` and `.case-head`, so keep it there.
 4. **British English** throughout.
 5. **Draft markers.** Any text wrapped in `{curly braces}` is a draft or gap that Jesutofunmi has not approved.
@@ -51,6 +51,12 @@ Serve the folder over HTTP rather than opening `index.html` as a file. Audio, th
 
 9. **Desktop only.** Phones and small touch screens see `#mgate` ("Best explored on a computer") instead of the site. It's shown by a media query in `styles.css` (max-width 899px, or a touch screen up to 1000px wide or under 500px tall), which hides `.wrap`. There's no "continue anyway" option, on purpose. The copy-link handler is at the end of `app.js`.
 
+10. **Realism layer.** The look is lit and photographic, not flat.
+   - The cabinet uses a baked environment map (`envMap()` in `build3d`, lamp-off and lamp-on versions swapped by `lampTo`), satin powder-coated steel with a grain roughness map, paper-card drawer labels in steel holders, and paper-fibre index cards.
+   - The London room has an `atmos` group at the end of its SVG: window glare, bloom, a moonlight shaft and a floor reflection.
+   - `styles.css` has a "realism layer" section just before the mobile gate: a vignette (`body::after`) and film grain (`html::after`) at z-index 0, so they fall over the room art but under all UI and text; glass controls; the frosted page sheet; and top-lit surfaces.
+   - Keep new UI on those tokens (`--glass`, `--glass-edge`, `--mat`, `--drop`, `--drop-lg`).
+
 ## File map
 
 ```
@@ -60,7 +66,7 @@ src/data/cases.js     CASES: the case-study content for each project, plus CS_IM
 src/data/content.js   DRAWERS, INTRO, PROJECTS (index plus meta, linking to CASES[slug]) and ARTICLES
 src/app.js            Everything else, in one IIFE (see the section map below)
 vendor/three.min.js   three.js r128 (MIT), vendored so the site works offline
-fonts/                Sora variable woff2 (main typeface, licence in Sora-OFL.txt), plus Inter Tight woff2 files (fallback)
+fonts/                Google Sans Flex variable woff2 (main typeface, licence in GoogleSansFlex-OFL.txt), plus Inter Tight woff2 files (fallback)
 img/                  WebP images: aptap/, firstchekout/, fundall/, about/, cv/, gallery/, lagos/
 img/og-image.jpg      Link-preview thumbnail (1200x630 JPEG, not WebP, because some apps reject WebP previews). Set by the og: and twitter: tags in index.html
 cv/                   The downloadable CV PDF (the "Download PDF" link in the CV viewer). Replace it and re-render img/cv/ pages together

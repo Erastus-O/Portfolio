@@ -259,7 +259,7 @@ function build3d(){
   scene.add(key);scene.add(key.target);G.key=key;
   /* warm lamp light from the floor lamp beside the cabinet, off until the bulb switch is pressed */
   G.lamp=new T3.PointLight(0xffc27a,0,1800,1);G.lamp.position.set(-300,380,330);scene.add(G.lamp);G.lampT=0;
-  var rim=new T3.DirectionalLight(0xdfe6ff,0.3);rim.position.set(600,500,-700);scene.add(rim);G.rim=rim;
+  var rim=new T3.DirectionalLight(0xb8c8ff,0.3);rim.position.set(-200,520,-900);scene.add(rim);G.rim=rim;
   var fill=new T3.DirectionalLight(0xffffff,0.18);fill.position.set(500,200,600);scene.add(fill);G.fill=fill;
 
   /* floor: cast shadow plus a soft contact shadow */
@@ -271,9 +271,38 @@ function build3d(){
   G.blobMat=new T3.MeshBasicMaterial({map:new T3.CanvasTexture(blob),transparent:true,depthWrite:false,opacity:0.5});
   var bl=new T3.Mesh(new T3.PlaneGeometry(W+100,D+100),G.blobMat);bl.rotation.x=-Math.PI/2;bl.position.y=0.3;scene.add(bl);
 
-  /* matte finish */
-  G.body=new T3.MeshStandardMaterial({color:0xffffff,roughness:0.78,metalness:0});
-  G.inner=new T3.MeshStandardMaterial({color:0xffffff,roughness:0.9,metalness:0});
+  /* reflections: a small procedural room (night window behind, ceiling softbox, desk-lamp panel) baked into an environment map.
+     Two versions, lamp off and lamp on, swapped by the bulb switch */
+  function envMap(lit){
+    var es=new T3.Scene();
+    var shell=new T3.Mesh(new T3.BoxGeometry(2400,1400,2400),new T3.MeshBasicMaterial({color:0x07080b,side:T3.BackSide}));es.add(shell);
+    function panel(w,h,col,x,y,z,ry,rx){var m=new T3.Mesh(new T3.PlaneGeometry(w,h),new T3.MeshBasicMaterial({color:new T3.Color(col[0],col[1],col[2]),side:T3.DoubleSide}));
+      m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,0);es.add(m);}
+    panel(1100,620,[0.75,0.95,1.6],-260,260,-1150,0);              /* night window, cool city light */
+    panel(1400,900,[0.9,0.92,1.0],0,690,0,0,Math.PI/2);           /* ceiling bounce */
+    panel(1600,500,[0.38,0.40,0.46],500,200,1150,Math.PI);           /* faint glow from the viewer's side */
+    panel(260,900,[1.1,1.3,1.9],1150,260,-200,-Math.PI/2);       /* window edge light on the right */
+    if(lit){panel(520,520,[6.0,3.8,1.8],-1150,300,500,Math.PI/2);  /* warm lamp shade */
+      panel(1400,900,[0.9,0.6,0.32],0,-690,0,0,-Math.PI/2);}      /* warm pool on the floor */
+    var pg=new T3.PMREMGenerator(renderer),t=pg.fromScene(es,0.03).texture;pg.dispose();return t;
+  }
+  try{G.envOff=envMap(false);G.envLit=envMap(true);scene.environment=G.envOff;}catch(e){}
+  /* fine powder-coat grain: drives roughness and a whisper of bump so highlights break up like real paint */
+  var gn=document.createElement("canvas");gn.width=gn.height=256;var gnx=gn.getContext("2d"),gid=gnx.createImageData(256,256);
+  var gsd=11;function grnd(){gsd=(gsd*16807)%2147483647;return(gsd-1)/2147483646;}
+  for(var gi=0;gi<gid.data.length;gi+=4){var gv=200+Math.floor(grnd()*55);gid.data[gi]=gid.data[gi+1]=gid.data[gi+2]=gv;gid.data[gi+3]=255;}
+  gnx.putImageData(gid,0,0);
+  var grain=new T3.CanvasTexture(gn);grain.wrapS=grain.wrapT=T3.RepeatWrapping;grain.repeat.set(6,6);
+  /* paper fibre for the index cards */
+  var pf=document.createElement("canvas");pf.width=pf.height=256;var pfx=pf.getContext("2d");pfx.fillStyle="#fff";pfx.fillRect(0,0,256,256);
+  for(var pq=0;pq<900;pq++){pfx.globalAlpha=0.04+grnd()*0.06;pfx.strokeStyle=grnd()>0.5?"#8a7f6a":"#ffffff";pfx.lineWidth=0.6;
+    var px0=grnd()*256,py0=grnd()*256,pa=grnd()*Math.PI;pfx.beginPath();pfx.moveTo(px0,py0);pfx.lineTo(px0+Math.cos(pa)*6,py0+Math.sin(pa)*6);pfx.stroke();}
+  var fibre=new T3.CanvasTexture(pf);fibre.wrapS=fibre.wrapT=T3.RepeatWrapping;fibre.repeat.set(1/60,1/60);
+  G.fibre=fibre;
+
+  /* satin powder-coated steel body, darker steel inside */
+  G.body=new T3.MeshStandardMaterial({color:0xffffff,roughness:0.42,metalness:0.3,roughnessMap:grain,bumpMap:grain,bumpScale:0.05,envMapIntensity:1});
+  G.inner=new T3.MeshStandardMaterial({color:0xffffff,roughness:0.7,metalness:0.2,roughnessMap:grain,envMapIntensity:0.5});
   G.paper=new T3.MeshStandardMaterial({color:0xffffff,roughness:0.95,metalness:0});
   G.cardLine=new T3.LineBasicMaterial({color:0x1a1d23,transparent:true,opacity:0.22});
 
@@ -315,14 +344,22 @@ function build3d(){
     rb(w-20,bh,3,0,3+bh/2,-Dd-0.5,grp,i,1,G.inner);
     /* printed label under the pull, file count in the corner */
     var fd=canvasTex(w,H,4,function(x){
-      var act=open===i;
-      x.textAlign="center";x.textBaseline="middle";x.fillStyle=act?tok("--accent"):tok("--muted");
-      x.font='600 8px "Sora", "Inter Tight", "Helvetica Neue", Arial, sans-serif';try{x.letterSpacing="1.4px";}catch(e){}
-      x.fillText(d.label,nx+nw/2+w/2,nd+12);
-      x.textAlign="right";x.fillStyle=tok("--muted");x.font='500 5.5px "Sora", "Inter Tight", "Helvetica Neue", Arial, sans-serif';try{x.letterSpacing="0.6px";}catch(e){}
+      var act=open===i,cx0=nx+nw/2+w/2,cy0=nd+12;
+      x.font='600 8px "Google Sans Flex", "Inter Tight", "Helvetica Neue", Arial, sans-serif';try{x.letterSpacing="1.4px";}catch(e){}
+      /* brushed-steel label holder with a paper card slotted in */
+      var lw=Math.max(56,x.measureText(d.label).width+18),lh=13,lx=cx0-lw/2,ly=cy0-lh/2;
+      function rr(a,b,c,e,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,c,e,r);else x.rect(a,b,c,e);}
+      var hg=x.createLinearGradient(0,ly-2,0,ly+lh+2);hg.addColorStop(0,"#8d929b");hg.addColorStop(.5,"#4b4f57");hg.addColorStop(1,"#2a2d33");
+      x.fillStyle=hg;rr(lx-2,ly-2,lw+4,lh+4,2.2);x.fill();
+      var pg2=x.createLinearGradient(0,ly,0,ly+lh);pg2.addColorStop(0,act?"#fffaf0":"#ece6da");pg2.addColorStop(1,act?"#f3ead8":"#d9d1c2");
+      x.fillStyle=pg2;rr(lx,ly,lw,lh,1.2);x.fill();
+      x.fillStyle="rgba(0,0,0,.18)";x.fillRect(lx,ly,lw,0.8);
+      x.textAlign="center";x.textBaseline="middle";x.fillStyle=act?"#2f3fc4":"#24272d";
+      x.fillText(d.label,cx0,cy0+0.4);
+      x.textAlign="right";x.fillStyle=tok("--muted");x.font='500 5.5px "Google Sans Flex", "Inter Tight", "Helvetica Neue", Arial, sans-serif';try{x.letterSpacing="0.6px";}catch(e){}
       x.fillText(d.count,w-12,H-9);
     });
-    var dm=new T3.MeshBasicMaterial({map:fd.tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+    var dm=new T3.MeshStandardMaterial({map:fd.tex,transparent:true,depthWrite:false,roughness:0.6,metalness:0.1,envMapIntensity:0.8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
     var dp=new T3.Mesh(new T3.PlaneGeometry(w,H),dm);dp.position.set(0,H/2,TH+0.25);grp.add(dp);G.decals.push(fd);
     /* index cards with tabs */
     var cw=w-36,bodyH=H-22,tw=60,th=10,cards=[];
@@ -331,7 +368,7 @@ function build3d(){
       var cp=[[0,0],[cw,0],[cw,bodyH],[t+tw,bodyH],[t+tw-3,bodyH+th],[t+3,bodyH+th],[t,bodyH],[0,bodyH]];
       var geo=new T3.ExtrudeGeometry(shapeOf(filletR(cp,[3,3,3,2,2.5,2.5,2,3])),{depth:0.8,bevelEnabled:false});
       var cg=new T3.Group();cg.position.set(-cw/2,6,-16-k*32);grp.add(cg);
-      var cmat=new T3.MeshStandardMaterial({color:FILE_COLORS[k%FILE_COLORS.length],roughness:0.9,metalness:0});
+      var cmat=new T3.MeshStandardMaterial({color:FILE_COLORS[k%FILE_COLORS.length],map:G.fibre,roughness:0.92,metalness:0,envMapIntensity:0.5});
       var m=new T3.Mesh(geo,cmat);m.castShadow=true;m.receiveShadow=true;m.userData.di=i;m.userData.ck=k;cg.add(m);G.pick.push(m);cg.userData.lift={cur:0,target:0};
       m.add(new T3.LineSegments(new T3.EdgesGeometry(geo,30),G.cardLine));
       var hh=bodyH+th;
@@ -340,7 +377,7 @@ function build3d(){
         x.strokeStyle="rgba(26,29,35,0.16)";x.lineWidth=0.6;x.beginPath();
         x.moveTo(8,th+11);x.lineTo(cw-8,th+11);x.moveTo(8,th+19);x.lineTo(cw-30,th+19);x.stroke();
         x.fillStyle="#1a1d23";x.textAlign="center";x.textBaseline="middle";
-        x.font='600 5.6px "Sora", "Inter Tight", "Helvetica Neue", Arial, sans-serif';x.fillText(label,t+tw/2,th/2+0.5);
+        x.font='600 5.6px "Google Sans Flex", "Inter Tight", "Helvetica Neue", Arial, sans-serif';x.fillText(label,t+tw/2,th/2+0.5);
       });
       var cm=new T3.MeshBasicMaterial({map:cd.tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
       var pl=new T3.Mesh(new T3.PlaneGeometry(cw,hh),cm);pl.position.set(cw/2,hh/2,1.05);cg.add(pl);G.decals.push(cd);
@@ -400,8 +437,8 @@ function build3d(){
   var ct=canvasTex(BW,BD,5,function(x){
     x.strokeStyle="rgba(255,214,140,0.85)";x.lineWidth=0.5;x.strokeRect(6,6,BW-12,BD-12);
     x.fillStyle="#ffd68c";x.textAlign="center";x.textBaseline="middle";
-    x.font='600 7.5px "Sora", "Inter Tight", "Helvetica Neue", Arial, sans-serif';try{x.letterSpacing="2.4px";}catch(e){}x.fillText("GALLERY",BW/2,BD/2-4);
-    x.font='500 4px "Sora", "Inter Tight", "Helvetica Neue", Arial, sans-serif';try{x.letterSpacing="1px";}catch(e){}x.fillText("J. OLUWATOSIN",BW/2,BD/2+7);
+    x.font='600 7.5px "Google Sans Flex", "Inter Tight", "Helvetica Neue", Arial, sans-serif';try{x.letterSpacing="2.4px";}catch(e){}x.fillText("GALLERY",BW/2,BD/2-4);
+    x.font='500 4px "Google Sans Flex", "Inter Tight", "Helvetica Neue", Arial, sans-serif';try{x.letterSpacing="1px";}catch(e){}x.fillText("J. OLUWATOSIN",BW/2,BD/2+7);
   });
   var cd=new T3.Mesh(new T3.PlaneGeometry(BW,BD),new T3.MeshBasicMaterial({map:ct.tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
   cd.rotation.x=-Math.PI/2;cd.position.set(0,BT/2+0.15,0);cover.add(cd);G.decals.push(ct);
@@ -446,14 +483,14 @@ function build3d(){
     x.fillStyle="#000";x.beginPath();x.roundRect?x.roundRect(W2/2-5,1.6,10,2.6,1.3):x.rect(W2/2-5,1.6,10,2.6);x.fill();
     var d=new Date(),hh=String(d.getHours()).padStart(2,"0"),mm=String(d.getMinutes()).padStart(2,"0");
     x.fillStyle="#fff";x.textAlign="center";x.textBaseline="alphabetic";
-    x.font='500 3px "Sora", "Inter Tight", Arial, sans-serif';x.fillText(d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}),W2/2,11);
-    x.font='600 11px "Sora", "Inter Tight", Arial, sans-serif';x.fillText(hh+":"+mm,W2/2,22.5);
+    x.font='500 3px "Google Sans Flex", "Inter Tight", Arial, sans-serif';x.fillText(d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}),W2/2,11);
+    x.font='600 11px "Google Sans Flex", "Inter Tight", Arial, sans-serif';x.fillText(hh+":"+mm,W2/2,22.5);
     x.fillStyle="rgba(255,255,255,.82)";x.beginPath();x.roundRect?x.roundRect(2,31,W2-4,19,3):x.rect(2,31,W2-4,19);x.fill();
     x.fillStyle="#2d45d2";x.beginPath();x.roundRect?x.roundRect(4,33.2,5,5,1.4):x.rect(4,33.2,5,5);x.fill();
-    x.fillStyle="#fff";x.font='700 3px "Sora", "Inter Tight", Arial';x.fillText("J",6.5,36.8);
-    x.textAlign="left";x.fillStyle="#111";x.font='700 2.6px "Sora", "Inter Tight", Arial, sans-serif';x.fillText("OJ · Assistant",10.5,36.4);
-    x.fillStyle="#666";x.font='500 2.2px "Sora", "Inter Tight", Arial';x.textAlign="right";x.fillText("now",W2-4,36.4);
-    x.textAlign="left";x.fillStyle="#222";x.font='500 2.4px "Sora", "Inter Tight", Arial, sans-serif';
+    x.fillStyle="#fff";x.font='700 3px "Google Sans Flex", "Inter Tight", Arial';x.fillText("J",6.5,36.8);
+    x.textAlign="left";x.fillStyle="#111";x.font='700 2.6px "Google Sans Flex", "Inter Tight", Arial, sans-serif';x.fillText("OJ · Assistant",10.5,36.4);
+    x.fillStyle="#666";x.font='500 2.2px "Google Sans Flex", "Inter Tight", Arial';x.textAlign="right";x.fillText("now",W2-4,36.4);
+    x.textAlign="left";x.fillStyle="#222";x.font='500 2.4px "Google Sans Flex", "Inter Tight", Arial, sans-serif';
     x.fillText("📞 Incoming call…",4,42);x.fillText("Answer to hear about",4,45.2);x.fillText("Jesutofunmi's work.",4,48.4);
     x.fillStyle="rgba(255,255,255,.9)";x.beginPath();x.roundRect?x.roundRect(W2/2-6,H2-3,12,1,0.5):x.rect(W2/2-6,H2-3,12,1);x.fill();
   });
@@ -467,17 +504,17 @@ function build3d(){
   if(window.ResizeObserver)new ResizeObserver(function(){sizeTo();render3d();}).observe(svg);
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){applyTheme();render3d();});
   new MutationObserver(function(){applyTheme();render3d();}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
-  if(document.fonts&&document.fonts.load){Promise.all([document.fonts.load('600 16px "Sora"'),document.fonts.load('500 16px "Sora"')]).then(function(){redrawDecals();render3d();},function(){});}
+  if(document.fonts&&document.fonts.load){Promise.all([document.fonts.load('600 16px "Google Sans Flex"'),document.fonts.load('500 16px "Google Sans Flex"')]).then(function(){redrawDecals();render3d();},function(){});}
   return true;
 }
 function redrawDecals(){if(G)G.decals.forEach(function(d){d.redraw();});}
 function applyTheme(){
   if(!G)return;
   var dark=isDark();
-  G.body.color.set(dark?0x222428:0xf4f4f2);
+  G.body.color.set(dark?0x2a2d33:0xf4f4f2);
   G.inner.color.set(dark?0x1a1c1f:0xe9e9e6);
   G.hemi.color.set(0xffffff);G.hemi.groundColor.set(dark?0x0e0f12:0xd8dbe1);
-  G.hemi.intensity=dark?0.9:0.78;G.key.intensity=dark?0.75:0.5;G.rim.intensity=dark?0.55:0.25;G.fill.intensity=dark?0.25:0.18;
+  G.hemi.intensity=dark?0.9:0.78;G.key.intensity=dark?0.75:0.5;G.rim.intensity=dark?1.25:0.25;G.fill.intensity=dark?0.25:0.18;
   if(G.spkBody){G.spkBody.color.set(dark?0x2b2d31:0xd8d2c7);G.spkGrille.color.set(dark?0x2b2d31:0xd8d2c7);}
   G.floorMat.opacity=dark?0.45:0.11;G.blobMat.opacity=dark?0.8:0.4;
   redrawDecals();
@@ -565,7 +602,7 @@ function tick(){
   raf=moving?requestAnimationFrame(tick):0;
 }
 function kick(){if(!raf)raf=requestAnimationFrame(tick);}
-window.lampTo=function(on){if(G&&G.lamp){G.lampT=on?2.4:0;kick();}};
+window.lampTo=function(on){if(G&&G.lamp){G.lampT=on?2.4:0;if(G.envLit)G.scene.environment=on?G.envLit:G.envOff;kick();}};
 if(!(T3&&build3d())){
   svg.classList.add("nogl");
   var msg=document.createElement("p");msg.className="nogl-msg";msg.textContent="Your browser can't draw the 3D cabinet. Use the email below to get in touch.";svg.appendChild(msg);
@@ -1589,8 +1626,8 @@ var NGV=(function(){
   building(-6,58,72,BCOL[0]);building(50,46,96,BCOL[1]);building(94,60,60,BCOL[2]);building(152,52,84,BCOL[3]);
   b.fillStyle="#7a5232";b.fillRect(118,40,2,22);b.fillRect(150,40,2,22);
   b.fillStyle="#fff";b.fillRect(104,18,62,26);b.fillStyle="#2b8a3e";b.fillRect(104,18,62,9);
-  b.fillStyle="#fff";b.font='700 6px "Inter Tight",Arial,sans-serif';b.textAlign="center";b.fillText("Ẹ KÁÀBỌ̀",135,25.5);
-  b.fillStyle="#9b2d3a";b.font='800 9px "Sora", "Inter Tight",Arial,sans-serif';b.fillText("LAGOS",135,39);
+  b.fillStyle="#fff";b.font='700 6px "Google Sans Flex", "Inter Tight",Arial,sans-serif';b.textAlign="center";b.fillText("Ẹ KÁÀBỌ̀",135,25.5);
+  b.fillStyle="#9b2d3a";b.font='800 9px "Google Sans Flex", "Inter Tight",Arial,sans-serif';b.fillText("LAGOS",135,39);
   /* corrugated roofs and stall canopies */
   b.fillStyle="#8a8f96";for(var i=0;i<6;i++){b.beginPath();b.moveTo(i*36-6,226);b.lineTo(i*36+30,214);b.lineTo(i*36+34,236);b.lineTo(i*36-4,240);b.fill();}
   b.fillStyle="#6e6a4a";b.beginPath();b.moveTo(60,222);b.lineTo(140,222);b.lineTo(150,240);b.lineTo(50,240);b.fill();
